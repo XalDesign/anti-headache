@@ -1,0 +1,13 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <Author>XalDesign</Author>
+    <Name>Anti Headache</Name>
+    <Punchline>Blendet Peloton von ausgewählten Spielern aus.</Punchline>
+    <Description>Versteckt Animation, Sound, Text und Buff-Symbol von Peloton, wenn es von einem Spieler auf deiner Liste kommt. Rein lokal, der Buff wirkt weiter.</Description>
+    <RepoUrl>https://github.com/XalDesign/anti-headache</RepoUrl>
+    <Tags>peloton;hide;mute</Tags>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

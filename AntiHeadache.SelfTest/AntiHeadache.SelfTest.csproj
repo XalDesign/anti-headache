@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../AntiHeadache/StatusMask.cs" />
+    <Reference Include="$(DALAMUD_HOME)/FFXIVClientStructs.dll" />
+    <Reference Include="$(DALAMUD_HOME)/InteropGenerator.Runtime.dll" />
+  </ItemGroup>
+</Project>

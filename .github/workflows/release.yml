@@ -1,0 +1,45 @@
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      DALAMUD_HOME: ${{ github.workspace }}/.dalamud
+      # Dalamud 15.0.4.1. Bump both together after a game patch.
+      DALAMUD_COMMIT: 74c1ebada2e4b2036d39c2f1ff52f1d4b95180fa
+      DALAMUD_SHA256: 3f0d8b64d2ed7c868b57541c81f5308692eb69bb856517fa3d14955fd056e815
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Download Dalamud
+        run: |
+          curl -sSfL -o dalamud.zip "https://raw.githubusercontent.com/goatcorp/dalamud-distrib/$DALAMUD_COMMIT/latest.zip"
+          echo "$DALAMUD_SHA256  dalamud.zip" | sha256sum -c
+          unzip -q dalamud.zip -d "$DALAMUD_HOME"
+      - name: Test
+        run: dotnet run --project AntiHeadache.SelfTest
+      - name: Build
+        run: dotnet build AntiHeadache -c Release
+      - name: Package
+        run: bash package.sh
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "v$(jq -r '.[0].AssemblyVersion' dist/repo.json)" = "$GITHUB_REF_NAME.0"
+          gh release create "$GITHUB_REF_NAME" dist/AntiHeadache.zip dist/repo.json --generate-notes --repo "$GITHUB_REPOSITORY"

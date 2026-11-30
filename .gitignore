@@ -1,0 +1,6 @@
+bin/
+obj/
+*.zip
+.claude/
+dist/
+.dalamud/
