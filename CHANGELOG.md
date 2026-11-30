@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-11-30)
+
+- Fix: casts from other players were ignored when they carried a request number.
+- Flying text and battle log no longer depend on the cast being seen.
+- The `/headache` window shows diagnostics that can be copied.
+
 ## 0.1.1 (2026-11-30)
 
 - Plugin texts and documentation are now in English.

@@ -44,10 +44,24 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
         if (ImGui.Checkbox("Flying text and battle log", ref text)) { config.HideText = text; config.Save(); }
 
         ImGui.Separator();
-        ImGui.TextUnformatted($"Pelotons seen: {plugin.Casts.Seen}, hidden: {plugin.Casts.Hidden}");
-        ImGui.TextUnformatted(plugin.Buffs == null
-            ? "Buff display: unavailable (see /xllog)"
-            : $"Buff display: lists {plugin.Buffs.ListHits}, your status bar {plugin.Buffs.OwnBarHits}");
-        ImGui.TextUnformatted($"Texts hidden: {plugin.Texts.Hidden}");
+        var diagnostics = Diagnostics();
+        ImGui.TextUnformatted(diagnostics);
+        if (ImGui.Button("Copy diagnostics")) ImGui.SetClipboardText(diagnostics);
+    }
+
+    private string Diagnostics()
+    {
+        var (config, casts, buffs) = (plugin.Config, plugin.Casts, plugin.Buffs);
+        return string.Join('\n',
+            $"Anti Headache {typeof(Plugin).Assembly.GetName().Version}, people on list: {config.People.Count}",
+            $"Options: cast {config.HideCast}, buff {config.HideBuffIcon}, text {config.HideText}",
+            $"Casts: {casts.Calls} actions, {casts.Seen} Pelotons, {casts.Hidden} hidden",
+            $"Last caster: {plugin.People.Explain(casts.LastCaster)}, sequence {casts.LastSequence}",
+            buffs == null
+                ? "Buffs: unavailable (see /xllog)"
+                : $"Buff updates: lists {buffs.ListCalls}, own bar {buffs.OwnBarCalls}, character {buffs.CharacterCalls}; "
+                    + $"hidden: lists {buffs.ListHits}, own bar {buffs.OwnBarHits}",
+            $"Last buff source: {plugin.People.Explain(buffs?.LastSource ?? 0)}",
+            $"Texts hidden: {plugin.Texts.Hidden}");
     }
 }

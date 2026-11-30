@@ -22,9 +22,9 @@ After that player casts Peloton, look at the counters in the `/headache` window:
 | Flying text and battle log | no Peloton lines | check the "Flying text" box |
 | Movement speed | still faster | turn off "Animation, effect and sound" |
 
-If something goes wrong, disable the plugin in `/xlplugins`. Errors are shown in `/xllog`.
+If something goes wrong, disable the plugin in `/xlplugins`. Errors are shown in `/xllog`. For a bug report, click "Copy diagnostics" in the `/headache` window; it contains no player names.
 
-Known limit: for up to 35 seconds after a hidden cast, Peloton texts from other players are hidden too.
+Known limit: for up to 35 seconds after the hidden buff was last seen, Peloton texts from other players are hidden too.
 
 ## Development
 

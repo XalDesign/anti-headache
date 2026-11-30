@@ -11,6 +11,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ConfigWindow window;
 
     internal Configuration Config { get; }
+    internal PeopleList People { get; }
     internal CastFilter Casts { get; }
     internal BuffFilter? Buffs { get; }
     internal TextFilter Texts { get; }
@@ -19,13 +20,13 @@ public sealed class Plugin : IDalamudPlugin
     {
         pluginInterface.Create<Services>();
         Config = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
-        var people = new PeopleList(Config);
+        People = new PeopleList(Config);
 
-        Casts = new CastFilter(Config, people);
-        Texts = new TextFilter(Config, Casts);
+        Casts = new CastFilter(Config, People);
+        Texts = new TextFilter(Config, People);
         try
         {
-            Buffs = new BuffFilter(Config, people);
+            Buffs = new BuffFilter(Config, People);
         }
         catch (Exception e)
         {

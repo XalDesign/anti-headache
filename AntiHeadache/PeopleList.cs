@@ -5,19 +5,40 @@ namespace AntiHeadache;
 /// <summary>Answers whether an entity is one of the people on the list.</summary>
 internal sealed class PeopleList(Configuration config)
 {
+    /// <summary>Last time a hidden skill of someone on the list was seen, as a cast or as a running buff.</summary>
+    internal DateTime LastMatch { get; private set; }
+
     internal bool Contains(uint entityId)
     {
-        if (config.People.Count == 0) return false;
+        if (config.People.Count == 0 || Find(entityId) is not var (_, name, worldId)) return false;
+        if (!config.People.Exists(p => SameName(p, name) && p.WorldId == worldId)) return false;
+        LastMatch = DateTime.UtcNow;
+        return true;
+    }
 
+    /// <summary>Why an entity does or does not match. Contains no player names, so it is safe to share.</summary>
+    internal string Explain(uint entityId)
+    {
+        if (entityId == 0) return "none yet";
+        var isSelf = Services.Objects.LocalPlayer?.EntityId == entityId;
+        if (Find(entityId) is not var (source, name, worldId)) return $"{entityId:X8} self={isSelf} not found in party or nearby";
+        var sameName = config.People.FindAll(p => SameName(p, name));
+        return $"{entityId:X8} self={isSelf} via {source}, name on list={sameName.Count > 0}, "
+            + $"world {worldId} (list: {string.Join('/', sameName.Select(p => p.WorldId))})";
+    }
+
+    private static (string Source, string Name, uint WorldId)? Find(uint entityId)
+    {
         // Party first: members stay listed even when they are out of render range.
         foreach (var member in Services.Party)
             if (member.EntityId == entityId)
-                return Contains(member.Name.TextValue, member.World.RowId);
+                return ("party", member.Name.TextValue, member.World.RowId);
 
         return Services.Objects.SearchByEntityId(entityId) is IPlayerCharacter player
-            && Contains(player.Name.TextValue, player.HomeWorld.RowId);
+            ? ("nearby", player.Name.TextValue, player.HomeWorld.RowId)
+            : null;
     }
 
-    private bool Contains(string name, uint worldId) =>
-        config.People.Exists(p => p.WorldId == worldId && p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    private static bool SameName(Person person, string name) =>
+        person.Name.Equals(name, StringComparison.OrdinalIgnoreCase);
 }

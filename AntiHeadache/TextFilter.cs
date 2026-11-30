@@ -9,15 +9,15 @@ namespace AntiHeadache;
 internal sealed class TextFilter : IDisposable
 {
     private readonly Configuration config;
-    private readonly CastFilter casts;
+    private readonly PeopleList people;
     private readonly string statusName;
 
     internal int Hidden { get; private set; }
 
-    internal TextFilter(Configuration config, CastFilter casts)
+    internal TextFilter(Configuration config, PeopleList people)
     {
         this.config = config;
-        this.casts = casts;
+        this.people = people;
         statusName = Services.Data.GetExcelSheet<Lumina.Excel.Sheets.Status>()
             .GetRow(Skill.Peloton.StatusIds[0]).Name.ExtractText();
         Services.FlyText.FlyTextCreated += OnFlyText;
@@ -26,7 +26,7 @@ internal sealed class TextFilter : IDisposable
 
     // shortcut: these events carry no caster, so a Peloton from someone else within this window is hidden
     // too; read the caster from the log message once several people are involved.
-    private bool Active => config.HideText && DateTime.UtcNow - casts.LastMatch < Skill.Peloton.Duration + TimeSpan.FromSeconds(5);
+    private bool Active => config.HideText && DateTime.UtcNow - people.LastMatch < Skill.Peloton.Duration + TimeSpan.FromSeconds(5);
 
     private void OnFlyText(ref FlyTextKind kind, ref int val1, ref int val2, ref SeString text1, ref SeString text2,
         ref uint color, ref uint icon, ref uint damageTypeIcon, ref float yOffset, ref bool handled)
