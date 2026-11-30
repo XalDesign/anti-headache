@@ -34,4 +34,4 @@ Requires the .NET 10 SDK and the Dalamud libraries (`DALAMUD_HOME` points to the
     dotnet run --project AntiHeadache.SelfTest
     dotnet build AntiHeadache -c Release
 
-To release: update `Version` in `AntiHeadache/AntiHeadache.csproj` and `CHANGELOG.md`, commit, and push a matching tag (version `0.1.1.0` is tag `v0.1.1`). GitHub Actions builds the zip and `repo.json`.
+To release: update `Version` in `AntiHeadache/AntiHeadache.csproj` and `CHANGELOG.md`, commit, and push a matching tag (version `1.0.0.0` is tag `v1.0.0`). GitHub Actions builds the zip and `repo.json`.

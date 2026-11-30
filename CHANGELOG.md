@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.3 (2026-11-30)
+## 1.0.0 (2026-11-30)
 
 - All options are off by default on new installs. Saved settings are kept.
 - "Pelotons hidden" counts casts from listed players while any option is on. All other counters are gone.
