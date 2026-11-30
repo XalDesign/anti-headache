@@ -10,6 +10,7 @@ A Dalamud plugin for FFXIV that hides Peloton when it is cast by a player on you
 
 2. Open `/xlplugins`, search for "Anti Headache" and install it.
 3. Target the player, type `/headache` and click "Add".
+4. Tick what you want to hide. Everything is off by default.
 
 ## Check that it works
 

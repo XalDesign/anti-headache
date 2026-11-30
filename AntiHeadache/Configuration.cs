@@ -9,9 +9,9 @@ public sealed record Person(string Name, uint WorldId, string WorldName);
 public sealed class Configuration : IPluginConfiguration
 {
     public int Version { get; set; } = 1;
-    public bool HideCast { get; set; } = true;
-    public bool HideBuffIcon { get; set; } = true;
-    public bool HideText { get; set; } = true;
+    public bool HideCast { get; set; }
+    public bool HideBuffIcon { get; set; }
+    public bool HideText { get; set; }
     public List<Person> People { get; set; } = [];
 
     public void Save() => Services.PluginInterface.SavePluginConfig(this);
