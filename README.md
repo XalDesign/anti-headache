@@ -1,34 +1,36 @@
 # Anti Headache
 
-Dalamud-Plugin für FFXIV: blendet Peloton aus, wenn es von einem Spieler auf deiner Liste kommt. Nur lokal, der Buff wirkt weiter.
+A Dalamud plugin for FFXIV that hides Peloton when it is cast by a player on your list. It only changes what you see and hear; the buff still works.
 
-## Installieren
+## Install
 
-1. Im Spiel `/xlsettings` öffnen, Reiter „Experimental“, unter „Custom Plugin Repositories“ diese URL eintragen, `+` klicken und speichern:
+1. In game, open `/xlsettings`, go to "Experimental", add this URL under "Custom Plugin Repositories", click `+` and save:
 
        https://github.com/XalDesign/anti-headache/releases/latest/download/repo.json
 
-2. `/xlplugins` öffnen, „Anti Headache“ suchen und installieren.
-3. Den Spieler anvisieren, `/headache` eingeben, „hinzufügen“ klicken.
+2. Open `/xlplugins`, search for "Anti Headache" and install it.
+3. Target the player, type `/headache` and click "Add".
 
-## Prüfen
+## Check that it works
 
-Nach einem Peloton der Person die Zähler im `/headache`-Fenster ansehen:
+After that player casts Peloton, look at the counters in the `/headache` window:
 
-| Prüfung | Soll | Wenn nicht |
+| Check | Expected | If not |
 |---|---|---|
-| Animation, Effekt, Sound | weg, Zähler „versteckt“ steigt | steht die Person auf der Liste? |
-| Symbol in eigener Leiste und Gruppenliste | weg, andere Buffs unverändert | Haken „Buff-Symbol“ und Zähler prüfen |
-| Flugtext und Kampflog | keine Peloton-Zeilen | Haken „Flugtext“ prüfen |
-| Lauftempo | weiterhin schneller | Haken „Animation“ ausschalten |
+| Animation, effect, sound | gone, the "hidden" counter goes up | is the player on your list? |
+| Icon in your status bar and party list | gone, other buffs unchanged | check the "Buff icon" box and the counters |
+| Flying text and battle log | no Peloton lines | check the "Flying text" box |
+| Movement speed | still faster | turn off "Animation, effect and sound" |
 
-Bei Problemen das Plugin in `/xlplugins` deaktivieren. Fehlermeldungen stehen in `/xllog`.
+If something goes wrong, disable the plugin in `/xlplugins`. Errors are shown in `/xllog`.
 
-## Entwickeln
+Known limit: for up to 35 seconds after a hidden cast, Peloton texts from other players are hidden too.
 
-Braucht .NET SDK 10 und die Dalamud-Bibliotheken (`DALAMUD_HOME` zeigt auf deren Ordner):
+## Development
+
+Requires the .NET 10 SDK and the Dalamud libraries (`DALAMUD_HOME` points to their folder):
 
     dotnet run --project AntiHeadache.SelfTest
     dotnet build AntiHeadache -c Release
 
-Release: `Version` in `AntiHeadache/AntiHeadache.csproj` und `CHANGELOG.md` anpassen, committen, Tag `v0.1.0` pushen. GitHub Actions baut ZIP und `repo.json`.
+To release: update `Version` in `AntiHeadache/AntiHeadache.csproj` and `CHANGELOG.md`, commit, and push a matching tag (version `0.1.1.0` is tag `v0.1.1`). GitHub Actions builds the zip and `repo.json`.

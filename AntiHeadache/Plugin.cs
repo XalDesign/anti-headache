@@ -34,7 +34,7 @@ public sealed class Plugin : IDalamudPlugin
 
         window = new ConfigWindow(this);
         windows.AddWindow(window);
-        Services.Commands.AddHandler(Command, new CommandInfo((_, _) => window.Toggle()) { HelpMessage = "Öffnet Anti Headache." });
+        Services.Commands.AddHandler(Command, new CommandInfo((_, _) => window.Toggle()) { HelpMessage = "Opens Anti Headache." });
         pluginInterface.UiBuilder.Draw += windows.Draw;
         pluginInterface.UiBuilder.OpenMainUi += window.Toggle;
         pluginInterface.UiBuilder.OpenConfigUi += window.Toggle;
