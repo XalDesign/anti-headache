@@ -12,25 +12,27 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
 
         ImGui.TextUnformatted("Hide Peloton cast by:");
         Person? remove = null;
-        foreach (var person in config.People)
+        foreach (var entry in config.People)
         {
-            if (ImGui.SmallButton($"Remove##{person.Name}{person.WorldId}")) remove = person;
+            if (ImGui.SmallButton($"Remove##{entry.Name}{entry.WorldId}")) remove = entry;
             ImGui.SameLine();
-            ImGui.TextUnformatted($"{person.Name} @ {person.WorldName}");
+            ImGui.TextUnformatted($"{entry.Name} @ {entry.WorldName}");
         }
         if (remove != null && config.People.Remove(remove)) SavePeople();
 
         var target = Services.Targets.Target as IPlayerCharacter;
         if (target?.EntityId == Services.Objects.LocalPlayer?.EntityId) target = null;
-        ImGui.BeginDisabled(target == null);
-        if (ImGui.Button(target == null ? "Target a player first" : $"Add {target.Name.TextValue}###add") && target != null)
+        var person = target == null ? null
+            : new Person(target.Name.TextValue, target.HomeWorld.RowId, target.HomeWorld.Value.Name.ExtractText());
+        var listed = person != null && plugin.People.IsListed(person.Name, person.WorldId);
+        var label = person == null ? "Target a player first"
+            : listed ? $"{person.Name} @ {person.WorldName} is already on the list"
+            : $"Add {person.Name} @ {person.WorldName}";
+        ImGui.BeginDisabled(person == null || listed);
+        if (ImGui.Button($"{label}###add") && person != null && !listed)
         {
-            var person = new Person(target.Name.TextValue, target.HomeWorld.RowId, target.HomeWorld.Value.Name.ExtractText());
-            if (!config.People.Contains(person))
-            {
-                config.People.Add(person);
-                SavePeople();
-            }
+            config.People.Add(person);
+            SavePeople();
         }
         ImGui.EndDisabled();
 

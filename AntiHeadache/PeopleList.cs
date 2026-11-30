@@ -18,10 +18,13 @@ internal sealed class PeopleList(Configuration config)
         if (Environment.TickCount64 - cachedAt > 1000) Forget();
         if (!cache.TryGetValue(entityId, out var listed))
             cache[entityId] = listed = Find(entityId) is var (_, name, worldId)
-                && config.People.Exists(p => SameName(p, name) && p.WorldId == worldId);
+                && IsListed(name, worldId);
         if (listed) LastMatch = DateTime.UtcNow;
         return listed;
     }
+
+    internal bool IsListed(string name, uint worldId) =>
+        config.People.Exists(p => SameName(p, name) && p.WorldId == worldId);
 
     /// <summary>Drops cached answers, so that changes to the list apply at once.</summary>
     internal void Forget()
