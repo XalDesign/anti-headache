@@ -8,12 +8,26 @@ internal sealed class PeopleList(Configuration config)
     /// <summary>Last time a hidden skill of someone on the list was seen, as a cast or as a running buff.</summary>
     internal DateTime LastMatch { get; private set; }
 
+    // The HUD asks several times per frame, and reading names from the game is the expensive part.
+    private readonly Dictionary<uint, bool> cache = [];
+    private long cachedAt;
+
     internal bool Contains(uint entityId)
     {
-        if (config.People.Count == 0 || Find(entityId) is not var (_, name, worldId)) return false;
-        if (!config.People.Exists(p => SameName(p, name) && p.WorldId == worldId)) return false;
-        LastMatch = DateTime.UtcNow;
-        return true;
+        if (config.People.Count == 0) return false;
+        if (Environment.TickCount64 - cachedAt > 1000) Forget();
+        if (!cache.TryGetValue(entityId, out var listed))
+            cache[entityId] = listed = Find(entityId) is var (_, name, worldId)
+                && config.People.Exists(p => SameName(p, name) && p.WorldId == worldId);
+        if (listed) LastMatch = DateTime.UtcNow;
+        return listed;
+    }
+
+    /// <summary>Drops cached answers, so that changes to the list apply at once.</summary>
+    internal void Forget()
+    {
+        cache.Clear();
+        cachedAt = Environment.TickCount64;
     }
 
     /// <summary>Why an entity does or does not match. Contains no player names, so it is safe to share.</summary>

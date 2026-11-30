@@ -13,12 +13,12 @@ A Dalamud plugin for FFXIV that hides Peloton when it is cast by a player on you
 
 ## Check that it works
 
-After that player casts Peloton, look at the counters in the `/headache` window:
+After that player casts Peloton, check the following:
 
 | Check | Expected | If not |
 |---|---|---|
-| Animation, effect, sound | gone, the "hidden" counter goes up | is the player on your list? |
-| Icon in your status bar and party list | gone, other buffs unchanged | check the "Buff icon" box and the counters |
+| Animation, effect, sound | gone, "Pelotons hidden" in the `/headache` window goes up | is the player on your list? |
+| Icon in your status bar and party list | gone, other buffs unchanged | check the "Buff icon" box |
 | Flying text and battle log | no Peloton lines | check the "Flying text" box |
 | Movement speed | still faster | turn off "Animation, effect and sound" |
 

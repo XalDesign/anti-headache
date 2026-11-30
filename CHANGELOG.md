@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (2026-11-30)
+
+- The `/headache` window only shows what matters. Details are in "Copy diagnostics".
+- Less work per frame while Peloton is active, and none for buffs when buff hiding is off or the list is empty.
+
 ## 0.1.2 (2026-11-30)
 
 - Fix: casts from other players were ignored when they carried a request number.

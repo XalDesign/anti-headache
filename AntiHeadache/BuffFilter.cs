@@ -15,6 +15,8 @@ internal sealed unsafe class BuffFilter : IDisposable
 
     private readonly Configuration config;
     private readonly PeopleList people;
+    private readonly ushort[] ids = Skill.Peloton.StatusIds;
+    private readonly Func<uint, bool> isHiddenSource;
     private readonly Hook<ProcessStatusesDelegate> processHook;
     private readonly Hook<HudStatus.Delegates.Update> updateHook;
     private readonly Hook<HudStatus.Delegates.UpdateCharacter> updateCharacterHook;
@@ -30,6 +32,7 @@ internal sealed unsafe class BuffFilter : IDisposable
     {
         this.config = config;
         this.people = people;
+        isHiddenSource = IsHiddenSource;
         processHook = Services.Interop.HookFromAddress<ProcessStatusesDelegate>(
             HudStatus.Status.Addresses.ProcessStatuses.Value, ProcessDetour);
         updateHook = Services.Interop.HookFromAddress<HudStatus.Delegates.Update>(
@@ -47,18 +50,19 @@ internal sealed unsafe class BuffFilter : IDisposable
         return player == null ? null : player->GetStatusManager();
     }
 
-    private int Hide(StatusManager* statuses, Span<ushort> saved)
+    /// <summary>The game calls the hooks every frame, so this has to be cheap when there is nothing to hide.</summary>
+    private bool Hide(StatusManager* statuses, Span<ushort> saved)
     {
-        saved.Clear();
-        if (!config.HideBuffIcon || statuses == null) return 0;
+        if (!config.HideBuffIcon || config.People.Count == 0 || statuses == null) return false;
         try
         {
-            return StatusMask.Hide(statuses->Status, saved, Skill.Peloton.StatusIds, IsHiddenSource);
+            return StatusMask.Hide(statuses->Status, saved, ids, isHiddenSource) > 0;
         }
         catch (Exception e)
         {
+            StatusMask.Restore(statuses->Status, saved);
             Services.Log.Error(e, "Buff check failed");
-            return 0;
+            return false;
         }
     }
 
@@ -68,39 +72,37 @@ internal sealed unsafe class BuffFilter : IDisposable
         return people.Contains(entityId);
     }
 
-    private static void Restore(StatusManager* statuses, ReadOnlySpan<ushort> saved)
-    {
-        if (statuses != null) StatusMask.Restore(statuses->Status, saved);
-    }
-
     private uint ProcessDetour(HudStatus.Status* self, nint maxIndex, nint entityId1, nint entityId2,
         StatusManager* statuses, nint playerState, nint unk1, nint unk2, nint unk3, nint unk4, nint unk5)
     {
         Span<ushort> saved = stackalloc ushort[60];
         ListCalls++;
-        if (Hide(statuses, saved) > 0) ListHits++;
+        var hidden = Hide(statuses, saved);
+        if (hidden) ListHits++;
         try { return processHook.Original(self, maxIndex, entityId1, entityId2, statuses, playerState, unk1, unk2, unk3, unk4, unk5); }
-        finally { Restore(statuses, saved); }
+        finally { if (hidden) StatusMask.Restore(statuses->Status, saved); }
     }
 
     private void UpdateDetour(HudStatus* self, NumberArrayData* numbers, StringArrayData* strings)
     {
         Span<ushort> saved = stackalloc ushort[60];
-        var own = OwnStatuses();
-        if (Hide(own, saved) > 0) OwnBarHits++;
         OwnBarCalls++;
+        var own = OwnStatuses();
+        var hidden = Hide(own, saved);
+        if (hidden) OwnBarHits++;
         try { updateHook.Original(self, numbers, strings); }
-        finally { Restore(own, saved); }
+        finally { if (hidden) StatusMask.Restore(own->Status, saved); }
     }
 
     private void UpdateCharacterDetour(HudStatus* self, NumberArrayData* numbers)
     {
         Span<ushort> saved = stackalloc ushort[60];
-        var own = OwnStatuses();
-        if (Hide(own, saved) > 0) OwnBarHits++;
         CharacterCalls++;
+        var own = OwnStatuses();
+        var hidden = Hide(own, saved);
+        if (hidden) OwnBarHits++;
         try { updateCharacterHook.Original(self, numbers); }
-        finally { Restore(own, saved); }
+        finally { if (hidden) StatusMask.Restore(own->Status, saved); }
     }
 
     public void Dispose()

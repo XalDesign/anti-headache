@@ -18,7 +18,7 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
             ImGui.SameLine();
             ImGui.TextUnformatted($"{person.Name} @ {person.WorldName}");
         }
-        if (remove != null && config.People.Remove(remove)) config.Save();
+        if (remove != null && config.People.Remove(remove)) SavePeople();
 
         var target = Services.Targets.Target as IPlayerCharacter;
         if (target?.EntityId == Services.Objects.LocalPlayer?.EntityId) target = null;
@@ -29,7 +29,7 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
             if (!config.People.Contains(person))
             {
                 config.People.Add(person);
-                config.Save();
+                SavePeople();
             }
         }
         ImGui.EndDisabled();
@@ -44,9 +44,15 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
         if (ImGui.Checkbox("Flying text and battle log", ref text)) { config.HideText = text; config.Save(); }
 
         ImGui.Separator();
-        var diagnostics = Diagnostics();
-        ImGui.TextUnformatted(diagnostics);
-        if (ImGui.Button("Copy diagnostics")) ImGui.SetClipboardText(diagnostics);
+        ImGui.TextUnformatted($"Pelotons hidden: {plugin.Casts.Hidden}");
+        if (plugin.Buffs == null) ImGui.TextUnformatted("Buff icons can't be hidden. The plugin probably needs an update.");
+        if (ImGui.Button("Copy diagnostics")) ImGui.SetClipboardText(Diagnostics());
+    }
+
+    private void SavePeople()
+    {
+        plugin.People.Forget();
+        plugin.Config.Save();
     }
 
     private string Diagnostics()
