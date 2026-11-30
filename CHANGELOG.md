@@ -3,6 +3,7 @@
 ## 0.1.3 (2026-11-30)
 
 - All options are off by default on new installs. Saved settings are kept.
+- Hovering an option explains what it does.
 - The players are shown in a table, with a hint when it is empty.
 - The add button shows the world name and is disabled when the player is already on the list.
 - The `/headache` window only shows what matters. Details are in "Copy diagnostics".

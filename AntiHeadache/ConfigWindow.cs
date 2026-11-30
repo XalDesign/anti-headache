@@ -35,15 +35,23 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
         ImGui.TextUnformatted("What to hide:");
         var cast = config.HideCast;
         if (ImGui.Checkbox("Animation, effect and sound", ref cast)) { config.HideCast = cast; config.Save(); }
+        Hint("Skips the cast on your screen. Other players still see it.");
         var buff = config.HideBuffIcon;
         if (ImGui.Checkbox("Buff icon (your status bar and party list)", ref buff)) { config.HideBuffIcon = buff; config.Save(); }
+        Hint("Only hides the icon. The buff still works.");
         var text = config.HideText;
         if (ImGui.Checkbox("Flying text and battle log", ref text)) { config.HideText = text; config.Save(); }
+        Hint("Can also hide Peloton texts from other players for up to 35 seconds.");
 
         ImGui.Separator();
         ImGui.TextUnformatted($"Pelotons hidden: {plugin.Casts.Hidden}");
         if (plugin.Buffs == null) ImGui.TextUnformatted("Buff icons can't be hidden. The plugin probably needs an update.");
         if (ImGui.Button("Copy diagnostics")) ImGui.SetClipboardText(Diagnostics());
+    }
+
+    private static void Hint(string text)
+    {
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip(text);
     }
 
     private void DrawPeople()
