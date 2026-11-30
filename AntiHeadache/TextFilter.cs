@@ -12,8 +12,6 @@ internal sealed class TextFilter : IDisposable
     private readonly PeopleList people;
     private readonly string statusName;
 
-    internal int Hidden { get; private set; }
-
     internal TextFilter(Configuration config, PeopleList people)
     {
         this.config = config;
@@ -33,7 +31,6 @@ internal sealed class TextFilter : IDisposable
     {
         if (icon != Skill.Peloton.StatusIconId || !Active) return;
         handled = true;
-        Hidden++;
     }
 
     private void OnChat(IHandleableChatMessage message)
@@ -42,7 +39,6 @@ internal sealed class TextFilter : IDisposable
         if (message.LogKind is not (XivChatType.Action or XivChatType.GainBuff or XivChatType.LoseBuff)) return;
         if (!Active || !message.Message.TextValue.Contains(statusName, StringComparison.OrdinalIgnoreCase)) return;
         message.PreventOriginal();
-        Hidden++;
     }
 
     public void Dispose()

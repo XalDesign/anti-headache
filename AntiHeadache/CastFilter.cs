@@ -12,11 +12,8 @@ internal sealed unsafe class CastFilter : IDisposable
     private readonly PeopleList people;
     private readonly Hook<ActionEffectHandler.Delegates.Receive> hook;
 
-    internal long Calls { get; private set; }
-    internal int Seen { get; private set; }
+    /// <summary>Casts from people on the list while at least one option was on. Shown as feedback.</summary>
     internal int Hidden { get; private set; }
-    internal uint LastCaster { get; private set; }
-    internal ushort LastSequence { get; private set; }
 
     internal CastFilter(Configuration config, PeopleList people)
     {
@@ -32,18 +29,14 @@ internal sealed unsafe class CastFilter : IDisposable
     {
         try
         {
-            Calls++;
             if (header->ActionId == Skill.Peloton.ActionId && header->ActionType == 1)
             {
-                Seen++;
-                LastCaster = casterId;
-                LastSequence = header->SourceSequence;
                 // Never drop our own cast, that would break our animation lock.
                 var isSelf = casterId == Services.Objects.LocalPlayer?.EntityId;
-                if (!isSelf && people.Contains(casterId) && config.HideCast)
+                if (!isSelf && people.Contains(casterId))
                 {
-                    Hidden++;
-                    return;
+                    if (config.HideCast || config.HideBuffIcon || config.HideText) Hidden++;
+                    if (config.HideCast) return;
                 }
             }
         }

@@ -94,19 +94,8 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
         plugin.Config.Save();
     }
 
-    private string Diagnostics()
-    {
-        var (config, casts, buffs) = (plugin.Config, plugin.Casts, plugin.Buffs);
-        return string.Join('\n',
-            $"Anti Headache {typeof(Plugin).Assembly.GetName().Version}, people on list: {config.People.Count}",
-            $"Options: cast {config.HideCast}, buff {config.HideBuffIcon}, text {config.HideText}",
-            $"Casts: {casts.Calls} actions, {casts.Seen} Pelotons, {casts.Hidden} hidden",
-            $"Last caster: {plugin.People.Explain(casts.LastCaster)}, sequence {casts.LastSequence}",
-            buffs == null
-                ? "Buffs: unavailable (see /xllog)"
-                : $"Buff updates: lists {buffs.ListCalls}, own bar {buffs.OwnBarCalls}, character {buffs.CharacterCalls}; "
-                    + $"hidden: lists {buffs.ListHits}, own bar {buffs.OwnBarHits}",
-            $"Last buff source: {plugin.People.Explain(buffs?.LastSource ?? 0)}",
-            $"Texts hidden: {plugin.Texts.Hidden}");
-    }
+    private string Diagnostics() => string.Join('\n',
+        $"Anti Headache {typeof(Plugin).Assembly.GetName().Version}, players: {plugin.Config.People.Count}, Pelotons hidden: {plugin.Casts.Hidden}",
+        $"Options: cast {plugin.Config.HideCast}, buff {plugin.Config.HideBuffIcon}, text {plugin.Config.HideText}",
+        $"Buff display: available {plugin.Buffs != null}, matched {plugin.Buffs?.Matched ?? false}");
 }
