@@ -2,6 +2,7 @@
 
 ## 0.1.3 (2026-11-30)
 
+- The players are shown in a table, with a hint when it is empty.
 - The add button shows the world name and is disabled when the player is already on the list.
 - The `/headache` window only shows what matters. Details are in "Copy diagnostics".
 - Less work per frame while Peloton is active, and none for buffs when buff hiding is off or the list is empty.

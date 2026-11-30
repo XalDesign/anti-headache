@@ -1,5 +1,7 @@
+using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 
 namespace AntiHeadache;
@@ -11,14 +13,7 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
         var config = plugin.Config;
 
         ImGui.TextUnformatted("Hide Peloton cast by:");
-        Person? remove = null;
-        foreach (var entry in config.People)
-        {
-            if (ImGui.SmallButton($"Remove##{entry.Name}{entry.WorldId}")) remove = entry;
-            ImGui.SameLine();
-            ImGui.TextUnformatted($"{entry.Name} @ {entry.WorldName}");
-        }
-        if (remove != null && config.People.Remove(remove)) SavePeople();
+        DrawPeople();
 
         var target = Services.Targets.Target as IPlayerCharacter;
         if (target?.EntityId == Services.Objects.LocalPlayer?.EntityId) target = null;
@@ -49,6 +44,40 @@ internal sealed class ConfigWindow(Plugin plugin) : Window("Anti Headache", ImGu
         ImGui.TextUnformatted($"Pelotons hidden: {plugin.Casts.Hidden}");
         if (plugin.Buffs == null) ImGui.TextUnformatted("Buff icons can't be hidden. The plugin probably needs an update.");
         if (ImGui.Button("Copy diagnostics")) ImGui.SetClipboardText(Diagnostics());
+    }
+
+    private void DrawPeople()
+    {
+        var config = plugin.Config;
+        var flags = ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg;
+        // Fixed width, because stretch columns have nothing to stretch to in an auto-sized window.
+        if (!ImGui.BeginTable("people", 3, flags, new Vector2(400 * ImGuiHelpers.GlobalScale, 0))) return;
+
+        ImGui.TableSetupColumn("Player", ImGuiTableColumnFlags.WidthStretch);
+        ImGui.TableSetupColumn("World", ImGuiTableColumnFlags.WidthFixed);
+        ImGui.TableSetupColumn("##remove", ImGuiTableColumnFlags.WidthFixed);
+        ImGui.TableHeadersRow();
+
+        Person? remove = null;
+        foreach (var entry in config.People)
+        {
+            ImGui.TableNextRow();
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted(entry.Name);
+            ImGui.TableNextColumn();
+            ImGui.TextUnformatted(entry.WorldName);
+            ImGui.TableNextColumn();
+            if (ImGui.SmallButton($"Remove##{entry.Name}{entry.WorldId}")) remove = entry;
+        }
+        if (config.People.Count == 0)
+        {
+            ImGui.TableNextRow();
+            ImGui.TableNextColumn();
+            ImGui.TextDisabled("No players added");
+        }
+        ImGui.EndTable();
+
+        if (remove != null && config.People.Remove(remove)) SavePeople();
     }
 
     private void SavePeople()
